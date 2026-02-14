@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tu Universo Personal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose: #ff2d55;
+            --soft-white: rgba(255, 255, 255, 1);
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: #000; overflow: hidden;
+            font-family: 'Montserrat', sans-serif; color: white;
+        }
+
+        /* --- ESTRELLAS --- */
+        #star-field { position: fixed; inset: 0; z-index: 0; }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle var(--d) infinite ease-in-out; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        /* --- SEGURIDAD --- */
+        #overlay {
+            position: fixed; inset: 0; background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 5000; transition: opacity 1.5s ease;
+        }
+        .glass-card { text-align: center; padding: 40px; border: 1px solid var(--rose); border-radius: 20px; backdrop-filter: blur(10px); }
+        input { background: transparent; border: none; border-bottom: 2px solid var(--rose); color: white; font-size: 1.5rem; text-align: center; margin: 20px; outline: none; }
+
+        /* --- ESCENA --- */
+        #universe { display: none; width: 100vw; height: 100vh; perspective: 1000px; z-index: 10; position: relative; }
+        .camera { width: 100%; height: 100%; position: absolute; transform-style: preserve-3d; transition: transform 0.6s ease-out; }
+
+        .main-photo {
+            position: absolute; top: 50%; left: 50%; width: 180px; height: 180px; margin: -90px;
+            border-radius: 50%; border: 3px solid white; box-shadow: 0 0 40px var(--rose);
+            z-index: 100; transform: translateZ(50px); overflow: hidden;
+        }
+        .main-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- VIRTUDES --- */
+        .virtue-container {
+            position: absolute; cursor: pointer; text-align: center;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            width: 300px; /* Ancho fijo para centrar texto */
+        }
+
+        .virtue-word {
+            font-family: 'Dancing Script', cursive; font-size: 2.5rem;
+            color: white; text-shadow: 0 0 15px var(--rose);
+            margin: 0;
+        }
+
+        .philosophy-text {
+            font-size: 0.95rem; margin-top: 10px;
+            color: var(--soft-white); opacity: 0; 
+            transition: opacity 0.5s ease;
+            line-height: 1.4; font-style: italic;
+            pointer-events: none;
+            background: rgba(0,0,0,0.6);
+            padding: 10px; border-radius: 10px;
+        }
+
+        /* Enfocado: La clave de la corrección */
+        .focused {
+            left: 50% !important; top: 40% !important; /* Lo sube un poco para que el texto no tape el sol */
+            transform: translate3d(-50%, -50%, 400px) !important;
+            z-index: 1000 !important;
+        }
+        .focused .philosophy-text { opacity: 1; }
+
+        .heart { position: absolute; color: var(--rose); pointer-events: none; animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(110vh); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-10vh); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop><source src="Ojos color sol Calle 13 ft. Silvio Rodríguez.mp3" type="audio/mpeg"></audio>
+
+    <div id="overlay">
+        <div class="glass-card">
+            <h2 style="font-weight: 200;">Un Secreto para ti</h2>
+            <input type="password" id="passInput" placeholder="****">
+            <br>
+            <button onclick="checkPass()" style="background: var(--rose); border: none; color: white; padding: 10px 30px; border-radius: 20px; cursor: pointer;">ENTRAR</button>
+        </div>
+    </div>
+
+    <div id="universe">
+        <div id="star-field"></div>
+        <div class="camera" id="camera">
+            <div class="main-photo">
+                <img src="isa.jpg" alt="Tú">
+            </div>
+        </div>
+    </div>
+
+<script>
+    const pass = "Baby";
+    let isFocused = false;
+
+    function checkPass() {
+        if(document.getElementById('passInput').value === pass) {
+            document.getElementById('overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('overlay').style.display = 'none';
+                document.getElementById('universe').style.display = 'block';
+                document.getElementById('bg-music').play();
+                initScene();
+            }, 1000);
+        }
+    }
+
+    function initScene() {
+        const cam = document.getElementById('camera');
+        
+        // Estrellas
+        for(let i=0; i<150; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            const size = Math.random() * 2 + 'px';
+            s.style.width = size; s.style.height = size;
+            s.style.left = Math.random() * 100 + '%';
+            s.style.top = Math.random() * 100 + '%';
+            s.style.setProperty('--d', (Math.random() * 3 + 2) + 's');
+            document.getElementById('star-field').appendChild(s);
+        }
+
+        const virtudes = [
+            {w: "Inteligente", p: "Tu mente inteligente no solo entiende el mundo, lo transforma… y sin darte cuenta, también transformas el mío cada vez que hablas."},
+            {w: "Alegre", p: "Tu risa es la banda sonora de mi paz, un eco que resuena recordándome que el mundo aún es bello."},
+            {w: "Activa", p: "Eres la energía pura, una fuerza que no espera, sino que va creando su propio camino."},
+            {w: "Hermosa", p: "La belleza en ti no es algo que se solo se ve, sino que se aprecia hasta en el fondo de tu corazon."},
+            {w: "Valiente", p: "Ser valiente no es no tener miedo, es sentirlo y aun así avanzar… y tú avanzas con una fuerza que inspira."},
+            {w: "Especial", p: "Eres especial porque no intentas parecerte a nadie; eres auténtica, y en un mundo lleno de copias, eso enamora sin pedir permiso."}
+        ];
+
+        virtudes.forEach((v, i) => {
+            const container = document.createElement('div');
+            container.className = 'virtue-container';
+            
+            // RADIO REDUCIDO: De 380 a 200 para que estén cerca del centro
+            const angle = (i / virtudes.length) * Math.PI * 2;
+            const radius = 220; 
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+
+            container.style.left = `calc(50% - 150px + ${x}px)`; // -150px para compensar el ancho del contenedor
+            container.style.top = `calc(50% - 20px + ${y}px)`;
+
+            container.innerHTML = `
+                <div class="virtue-word">${v.w}</div>
+                <div class="philosophy-text">${v.p}</div>
+            `;
+
+            container.onclick = (e) => {
+                e.stopPropagation();
+                if(container.classList.contains('focused')) {
+                    container.classList.remove('focused');
+                    isFocused = false;
+                } else {
+                    document.querySelectorAll('.virtue-container').forEach(c => c.classList.remove('focused'));
+                    container.classList.add('focused');
+                    isFocused = true;
+                }
+            };
+            cam.appendChild(container);
+        });
+
+        setInterval(createHeart, 600);
+    }
+
+    function createHeart() {
+        const h = document.createElement('div');
+        h.className = 'heart'; h.innerHTML = '❤️';
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.fontSize = Math.random() * 20 + 10 + 'px';
+        h.style.animationDuration = Math.random() * 3 + 4 + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 7000);
+    }
+
+    // Cerrar frase al tocar fondo
+    document.getElementById('universe').onclick = () => {
+        document.querySelectorAll('.virtue-container').forEach(v => v.classList.remove('focused'));
+        isFocused = false;
+    };
+
+    document.addEventListener('mousemove', (e) => {
+        if(isFocused) return;
+        const x = (window.innerWidth / 2 - e.clientX) / 45;
+        const y = (window.innerHeight / 2 - e.clientY) / 45;
+        document.getElementById('camera').style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+    });
+</script>
+</body>
+</html>
